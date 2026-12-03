@@ -100,18 +100,20 @@ app.use((req, res) => {
 // Penanganan Error Global
 app.use(errorHandler);
 
-// Jalankan Server
-app.listen(PORT, '0.0.0.0', () => {
-  const { isCloudinaryConfigured } = require('./src/config/cloudinary');
-  console.log(`🚀 Server berjalan di http://localhost:${PORT}`);
-  if (isCloudinaryConfigured()) {
-    console.log(`☁️ Cloud Image: Cloudinary Terhubung (Cloud: ${process.env.CLOUDINARY_CLOUD_NAME})`);
-  } else {
-    console.log(`📂 Folder upload lokal: http://localhost:${PORT}/uploads/products/ (Cloudinary belum diatur di .env)`);
-  }
-  console.log(`🔑 Account Admin: admin@hannori.com / admin123`);
-  console.log(`👤 Account Pelanggan: user@hannori.com / user123`);
-});
+// Jalankan Server hanya saat berjalan secara lokal (bukan di Vercel Serverless)
+if (!process.env.VERCEL && require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => {
+    const { isCloudinaryConfigured } = require('./src/config/cloudinary');
+    console.log(`🚀 Server berjalan di http://localhost:${PORT}`);
+    if (isCloudinaryConfigured()) {
+      console.log(`☁️ Cloud Image: Cloudinary Terhubung (Cloud: ${process.env.CLOUDINARY_CLOUD_NAME})`);
+    } else {
+      console.log(`📂 Folder upload lokal: http://localhost:${PORT}/uploads/products/ (Cloudinary belum diatur di .env)`);
+    }
+    console.log(`🔑 Account Admin: admin@hannori.com / admin123`);
+    console.log(`👤 Account Pelanggan: user@hannori.com / user123`);
+  });
+}
 
 // Export app untuk Vercel Serverless Function & testing
 module.exports = app;

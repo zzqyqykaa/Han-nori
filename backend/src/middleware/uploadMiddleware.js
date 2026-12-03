@@ -1,16 +1,38 @@
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
-const uploadDir = path.join(__dirname, '..', '..', 'uploads', 'products');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+// Pada environment serverless (seperti Vercel), hanya /tmp yang bisa ditulisi (read-only root FS)
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NOW_REGION);
+const localUploadDir = path.join(__dirname, '..', '..', 'uploads', 'products');
+const tmpUploadDir = path.join(os.tmpdir(), 'hannori-uploads', 'products');
+
+const resolveUploadDir = () => {
+  const targetDir = isServerless ? tmpUploadDir : localUploadDir;
+  if (!fs.existsSync(targetDir)) {
+    try {
+      fs.mkdirSync(targetDir, { recursive: true });
+    } catch (err) {
+      // Fallback ke OS temp directory jika filesystem utama read-only
+      if (!fs.existsSync(tmpUploadDir)) {
+        fs.mkdirSync(tmpUploadDir, { recursive: true });
+      }
+      return tmpUploadDir;
+    }
+  }
+  return targetDir;
+};
 
 // Konfigurasi penyimpanan disk multer
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, uploadDir);
+    try {
+      const dir = resolveUploadDir();
+      cb(null, dir);
+    } catch (err) {
+      cb(err);
+    }
   },
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();

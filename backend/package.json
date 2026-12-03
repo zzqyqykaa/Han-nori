@@ -17,7 +17,7 @@
     "japanese-food",
     "han-nori"
   ],
-  "author": "SMK Taruna Bhakti",
+  "author": "qyka",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^2.4.3",
